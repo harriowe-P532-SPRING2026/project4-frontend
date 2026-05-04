@@ -1,4 +1,4 @@
-import { act, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import useActionStore from "../lib/actionStore";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,13 @@ function PlanNodeView({ node, depth, onAction, onAttachAllocation, resourceTypes
     const [showAllocForm, setShowAllocForm] = useState(false)
     const [suspending, setSuspending] = useState(false)
     const [suspendReason, setSuspendReason] = useState("")
+    const fetchMetrics = useActionStore((state) => state.fetchMetrics)
     const transitions = isLeaf ? (TRANSITIONS[node.state] ?? []) : []
+    const [metrics, setMetrics] = useState({})
+
+    useEffect(() => {
+        fetchMetrics(node.id).then(setMetrics);
+    }, [])
 
     return (
         <div style={{ marginLeft: depth * 16 }} className="my-2 border-l pl-3">
@@ -78,6 +84,9 @@ function PlanNodeView({ node, depth, onAction, onAttachAllocation, resourceTypes
                 [{isLeaf ? node.state : node.status}]{" "}
                 <em>{isLeaf ? "action" : "plan"}</em>
             </p>
+            {metrics?.completedRatio != null && <p><span>Completed Ratio: {metrics.completedRatio}</span></p>}
+            {metrics?.riskScore != null && <p><span>Risk Score: {metrics.riskScore}</span></p>}
+            {metrics?.totalCost != null && <p><span>Total Cost: {metrics.totalCost / 100}</span></p>}
             {isLeaf && (
                 <>
                     {node.party && <p className="text-sm">Party: {node.party}</p>}
@@ -151,13 +160,19 @@ export default function PlanDetail() {
     const approveAction = useActionStore((state) => state.approveAction)
     const reopenAction = useActionStore((state) => state.reopenAction)
     const submitForApprovalAction = useActionStore((state) => state.submitForApprovalAction)
+    const fetchMetrics = useActionStore((state) => state.fetchMetrics)
 
     const attachAllocations = useActionStore((state) => state.attachAllocations)
+    const [metrics, setMetrics] = useState({})
 
     useEffect(() => {
         fetchPlan(id)
         if (resourceTypes.length === 0) fetchResourceTypes()
     }, [id])
+
+    useEffect(() => {
+        fetchMetrics(id).then(setMetrics);
+    }, [])
 
     async function handleAction(type, actionId, reason) {
         let ok = false
@@ -184,8 +199,12 @@ export default function PlanDetail() {
             <h1 className="mb-1 mt-2 text-2xl">{currentPlan.name}</h1>
             <p className="text-sm mb-1">Status: {currentPlan.status}</p>
             {currentPlan.targetStartDate && (
-                <p className="text-sm mb-4">Target Start: {currentPlan.targetStartDate}</p>
+                <p className="text-sm mb-1">Target Start: {currentPlan.targetStartDate}</p>
             )}
+            {metrics?.completedRatio != null && <p className="text-sm mb-1"><span>Completed Ratio: {metrics.completedRatio}</span></p>}
+            {metrics?.riskScore != null && <p className="text-sm mb-1"><span>Risk Score: {metrics.riskScore}</span></p>}
+            {metrics?.totalCost != null && <p className="text-sm mb-4"><span>Total Cost: {metrics.totalCost / 100}</span></p>}
+            
             <h2 className="text-xl mb-2">Plan Tree</h2>
             {currentPlan.children?.map((child) => (
                 <PlanNodeView

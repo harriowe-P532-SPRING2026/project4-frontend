@@ -164,6 +164,16 @@ const useActionStore = create((set, get) => ({
         if (!response.ok) { console.error("Failed to fetch report"); return null; }
         return await response.json()
     },
+    fetchMetrics: async (id) => {
+        const response = await fetch(`${host}/plans/${id}/metrics`)
+        if (!response.ok) { alert("Failed to reopen action"); return false; }
+
+        const json = await response.json();
+
+        console.log("metrics", json)
+
+        return json;
+    },
     auditLog: [],
     fetchAuditLog: async () => {
         const response = await fetch(`${host}/audit-log`)
