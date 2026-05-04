@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
-const host = "https://planning-api.harrisowe.me/api"
-// const host = "http://localhost:8080/api"
+// const host = "https://planning-api.harrisowe.me/api"
+const host = "http://localhost:8080/api"
 
 
 const useActionStore = create((set, get) => ({
@@ -108,6 +108,27 @@ const useActionStore = create((set, get) => ({
         if (!response.ok) { alert("Failed to abandon action"); return false; }
         return true;
     },
+    approveAction: async (id) => {
+        const response = await fetch(`${host}/actions/${id}/approve`, { method: "POST" })
+        if (!response.ok) { alert("Failed to approve action"); return false; }
+        return true;
+    },
+    rejectAction: async (id) => {
+        const response = await fetch(`${host}/actions/${id}/reject`, { method: "POST" })
+        if (!response.ok) { alert("Failed to reject action"); return false; }
+        return true;
+    },
+    reopenAction: async (id) => {
+        const response = await fetch(`${host}/actions/${id}/reopen`, { method: "POST" })
+        if (!response.ok) { alert("Failed to reopen action"); return false; }
+        return true;
+    },
+    submitForApprovalAction: async (id) => {
+        const response = await fetch(`${host}/actions/${id}/submitForApproval`, { method: "POST" })
+        if (!response.ok) { alert("Failed to submitForApproval action"); return false; }
+        return true;
+    },
+
     attachAllocations: async (id, allocations) => {
         const response = await fetch(`${host}/actions/${id}/allocations`, {
             method: "POST",

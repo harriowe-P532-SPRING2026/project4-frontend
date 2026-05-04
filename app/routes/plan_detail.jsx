@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { act, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import useActionStore from "../lib/actionStore";
 import { Button } from "@/components/ui/button";
@@ -12,11 +12,13 @@ import {
 } from "@/components/ui/select";
 
 const TRANSITIONS = {
-    PROPOSED:    ["implement", "suspend", "abandon"],
-    SUSPENDED:   ["resume", "abandon"],
-    IN_PROGRESS: ["complete", "suspend", "abandon"],
-    COMPLETED:   [],
-    ABANDONED:   [],
+    PROPOSED:           ["submit for approval", "suspend", "abandon"],
+    SUSPENDED:          ["resume", "abandon"],
+    IN_PROGRESS:        ["complete", "suspend", "abandon"],
+    COMPLETED:          ["reopen"],
+    ABANDONED:          [],
+    PENDING_APPROVAL:   ["approve", "reject"],
+    REOPENED:           ["complete", "abandon"]
 }
 
 function AllocationForm({ actionId, resourceTypes, onSubmit }) {
@@ -145,6 +147,11 @@ export default function PlanDetail() {
     const suspendAction = useActionStore((state) => state.suspendAction)
     const resumeAction = useActionStore((state) => state.resumeAction)
     const abandonAction = useActionStore((state) => state.abandonAction)
+    const rejectAction = useActionStore((state) => state.rejectAction)
+    const approveAction = useActionStore((state) => state.approveAction)
+    const reopenAction = useActionStore((state) => state.reopenAction)
+    const submitForApprovalAction = useActionStore((state) => state.submitForApprovalAction)
+
     const attachAllocations = useActionStore((state) => state.attachAllocations)
 
     useEffect(() => {
@@ -159,6 +166,10 @@ export default function PlanDetail() {
         else if (type === "suspend") ok = await suspendAction(actionId, reason)
         else if (type === "resume") ok = await resumeAction(actionId)
         else if (type === "abandon") ok = await abandonAction(actionId)
+        else if (type === "reject") ok = await rejectAction(actionId)
+        else if (type === "approve") ok = await approveAction(actionId)
+        else if (type === "reopen") ok = await reopenAction(actionId)
+        else if (type == "submit for approval") ok = await submitForApprovalAction(actionId)
         if (ok) fetchPlan(id)
     }
 
