@@ -155,8 +155,12 @@ const useActionStore = create((set, get) => ({
         if (!response.ok) { alert("Failed to restock account"); return false; }
         return true;
     },
-    fetchReport: async (id) => {
-        const response = await fetch(`${host}/plans/${id}/report`)
+    fetchReport: async (id, filter, depth) => {
+        const params = new URLSearchParams()
+        if (filter != null) params.set("filter", filter)
+        if (depth != null) params.set("depth", depth)
+        const query = params.size > 0 ? `?${params}` : ""
+        const response = await fetch(`${host}/plans/${id}/report${query}`)
         if (!response.ok) { console.error("Failed to fetch report"); return null; }
         return await response.json()
     },

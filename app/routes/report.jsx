@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import useActionStore from "../lib/actionStore";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import {
     Select,
     SelectContent,
@@ -25,6 +26,8 @@ export default function Report() {
     const fetchReport = useActionStore((state) => state.fetchReport)
 
     const [selectedPlanId, setSelectedPlanId] = useState("")
+    const [statusFilter, setStatusFilter] = useState("ALL")
+    const [depth, setDepth] = useState("")
     const [report, setReport] = useState(null)
 
     useEffect(() => {
@@ -32,7 +35,11 @@ export default function Report() {
     }, [])
 
     async function handleRunReport() {
-        const data = await fetchReport(selectedPlanId)
+        const data = await fetchReport(
+            selectedPlanId,
+            statusFilter !== "ALL" ? statusFilter : null,
+            depth !== "" ? Number(depth) : null
+        )
         setReport(data)
     }
 
@@ -50,6 +57,26 @@ export default function Report() {
                             ))}
                         </SelectContent>
                     </Select>
+                </Field>
+                <Field>
+                    <FieldLabel>Status Filter</FieldLabel>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger><SelectValue placeholder="All" /></SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">All</SelectItem>
+                            <SelectItem value="PROPOSED">Proposed</SelectItem>
+                            <SelectItem value="SUSPENDED">Suspended</SelectItem>
+                            <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                            <SelectItem value="COMPLETED">Completed</SelectItem>
+                            <SelectItem value="ABANDONED">Abandoned</SelectItem>
+                            <SelectItem value="PENDING_APPROVAL">Pending Approval</SelectItem>
+                            <SelectItem value="REOPENED">Reopened</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </Field>
+                <Field>
+                    <FieldLabel>Max Depth</FieldLabel>
+                    <Input type="number" min={0} placeholder="Any" value={depth} onChange={(e) => setDepth(e.target.value)} />
                 </Field>
                 <Button onClick={handleRunReport} disabled={!selectedPlanId}>
                     Run Report

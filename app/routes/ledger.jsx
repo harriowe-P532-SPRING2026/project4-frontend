@@ -32,7 +32,9 @@ export default function Ledger() {
 
     const [selectedId, setSelectedId] = useState("")
     const [restockAmount, setRestockAmount] = useState("")
+    const [kindFilter, setKindFilter] = useState("ALL")
 
+    const filteredAccounts = kindFilter === "ALL" ? accounts : accounts.filter((a) => a.resourceType.kind === kindFilter)
     const selectedAccount = accounts.find((a) => String(a.id) === selectedId)
 
     useEffect(() => {
@@ -59,13 +61,26 @@ export default function Ledger() {
 
             <FieldGroup>
                 <Field>
+                    <FieldLabel>Kind</FieldLabel>
+                    <Select value={kindFilter} onValueChange={setKindFilter}>
+                        <SelectTrigger>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">All</SelectItem>
+                            <SelectItem value="CONSUMABLE">CONSUMABLE</SelectItem>
+                            <SelectItem value="ASSET">ASSET</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </Field>
+                <Field>
                     <FieldLabel>Account</FieldLabel>
                     <Select value={selectedId} onValueChange={handleSelectAccount}>
                         <SelectTrigger>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            {accounts.map((a) => (
+                            {filteredAccounts.map((a) => (
                                 <SelectItem key={a.id} value={String(a.id)}>
                                     {a.name} ({a.kind}) — balance: {a.balance}
                                 </SelectItem>
