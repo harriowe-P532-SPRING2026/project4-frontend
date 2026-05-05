@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
-// const host = "https://planning-api.harrisowe.me/api"
-const host = "http://localhost:8080/api"
+const host = "https://planning-api-part2.harrisowe.me/api"
+// const host = "http://localhost:8080/api"
 
 
 const useActionStore = create((set, get) => ({
